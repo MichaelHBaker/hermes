@@ -6,7 +6,7 @@ requires-python = ">=3.13"
 dependencies = []
 
 [project.optional-dependencies]
-dev = ["pytest", "ruff"]
+dev = ["pytest", "ruff", "numpy", "opencv-python-headless"]
 
 [tool.setuptools]
 packages = []

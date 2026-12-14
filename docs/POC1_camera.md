@@ -33,3 +33,8 @@ see it" objective, but is fully reversible.
   still powered: after shutdown, switch the board OFF within about 15 s.
 - Camera detected: imx708_wide (Camera Module 3 Wide). Modes: 1536x864 at 120 fps (cropped),
   2304x1296 at 56 fps, 4608x2592 at 14 fps.
+- First far-half clip (45 s, 1152x648, H.264): typebar strikes are clearly visible by differencing
+  against the resting image; the moving bar stands out from its neighbors. 7 strikes found in the
+  first 13 s; 11 keys were requested (likely typing began before the camera did - not confirmed).
+- Frame rate: asked 56 fps, got 43 fps (about a third of frame gaps doubled). To fix before
+  testing fast typing.
