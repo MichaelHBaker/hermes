@@ -63,3 +63,6 @@ see it" objective, but is fully reversible.
   Mapping clip: 18 of 18 named consistently (9 keys x 2), winner far ahead of the next stripe,
   quiet frames near zero. Shift clip: all strikes detected, 0 and 3/4 named consistently, but the
   1-2 frame h/H strikes are not yet named consistently. Next: higher frame rate, retest.
+- 1536x864 mode at 768x432 sustained 79 fps for 30 s (worst gap 25 ms). First typing clip at this
+  rate is inconclusive: movement only in the first 6 s. Narrower view cuts off the outermost bars
+  and most h/j shafts sit at the top edge, so the stripe mask needs refitting or the camera re-aim.
