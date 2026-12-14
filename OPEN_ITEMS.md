@@ -12,8 +12,11 @@ in sync and echoed on an iPad as an email. It is NOT a mobile robot: no drive, n
    First method to test: a camera (ArduCam 12MP Camera Module 3, on the bench in a cover piece)
    - it meets (a) but FAILS (b) because the operator can see it. Record the result of the test
    and keep the other methods as candidates. Setup and pre-power checks: `docs/POC1_camera.md`.
-2. **blocks** Before the first power-up: confirm the battery board's low-voltage cutoff, and
-   check the board is insulated from the metal cover panel.
+   2026-12-14: camera works for slow single keys (9 of 11 far-half keys identified). Next:
+   re-aim so the far end of the basket (0, 3/4) is fully in view, then repeat the mapping test;
+   then fix the frame rate (43 of 56 fps) and test fast typing and shift.
+2. **blocks** Before unattended battery use: confirm the board's low-voltage cutoff, keep the boards
+   insulated and clear of typebars. No SDA pogo pin (pin 3), so battery level cannot be read.
 3. **blocks** What counts as "typing": letters and symbols, shift/shift-lock, space,
    backspace (mechanical, no erase), tab, carriage return/line feed, margin release,
    overstrike, dead keys. How is a mis-strike or overstrike shown in the email?
