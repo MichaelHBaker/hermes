@@ -8,7 +8,6 @@ CMD = ["rpicam-vid", "-n", "-t", "0", "--codec", "mjpeg", "--mode", "2304:1296",
        "--autofocus-mode", "continuous", "-o", "-"]
 
 frame = b""
-new_frame = threading.Condition()
 
 
 def read_camera(proc):
@@ -18,23 +17,43 @@ def read_camera(proc):
         buf += chunk
         while (end := buf.find(b"\xff\xd9")) >= 0:
             jpeg, buf = buf[: end + 2], buf[end + 2 :]
-            with new_frame:
-                frame = jpeg
-                new_frame.notify_all()
+            frame = jpeg
+
+
+PAGE = b"""<!doctype html><meta name=viewport content="width=device-width">
+<title>Hermes camera</title><body style="margin:0;background:#111;color:#fff;font:16px sans-serif">
+<img id=v style="width:100%"><p id=s>connecting</p><script>
+async function tick() {
+  try {
+    const r = await fetch('/frame.jpg', {cache: 'no-store', signal: AbortSignal.timeout(3000)});
+    if (!r.ok) throw 0;
+    const old = v.src;
+    v.src = URL.createObjectURL(await r.blob());
+    if (old) URL.revokeObjectURL(old);
+    s.textContent = 'live ' + new Date().toLocaleTimeString();
+    setTimeout(tick, 60);
+  } catch (e) {
+    s.textContent = 'connection lost, retrying';
+    setTimeout(tick, 1000);
+  }
+}
+tick();
+</script>"""
 
 
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
-        self.send_response(200)
-        self.send_header("Content-Type", "multipart/x-mixed-replace; boundary=f")
+        if self.path.startswith("/frame.jpg"):
+            kind, body = "image/jpeg", frame
+        else:
+            kind, body = "text/html", PAGE
+        self.send_response(200 if body else 503)
+        self.send_header("Content-Type", kind)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
         self.end_headers()
         try:
-            while True:
-                with new_frame:
-                    new_frame.wait()
-                    jpeg = frame
-                self.wfile.write(b"--f\r\nContent-Type: image/jpeg\r\nContent-Length: %d\r\n\r\n"
-                                 % len(jpeg) + jpeg + b"\r\n")
+            self.wfile.write(body)
         except (BrokenPipeError, ConnectionResetError):
             pass
 
