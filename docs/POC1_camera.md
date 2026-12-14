@@ -47,3 +47,6 @@ see it" objective, but is fully reversible.
   (dot index 7 11 15 19 10 14 18 22 20). 0 and 3/4 (4 strikes) not resolved: only three brief
   movements of the outermost bar at the frame edge (43-44 s), beyond the tracked dots.
 - So the camera position needs to show the far end of the basket fully.
+- The carriage was LOCKED during the clips above (owner confirmed afterwards); with it locked some
+  keys do not work. Likely reason 0 and 3/4 were not found - to confirm by retesting unlocked.
+  Unlocked typing moves the carriage (bell, returns), which the tests so far have not included.
