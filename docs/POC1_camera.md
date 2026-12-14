@@ -55,3 +55,7 @@ see it" objective, but is fully reversible.
   in both positions, and 3/4 now strikes. BUT these strikes last only a frame or few (earlier ones
   ~1/3 s), so resting-dot tracking caught only some. Next: detect from the bar shafts, and find
   the dot row automatically (the camera had moved between clips).
+- Frame rate test, 1536x864 sensor mode, 120 fps requested (10 s each), average achieved:
+  H.264 1152x648: 60 | 768x432: 80 | 640x360: 83 | 512x288: 88.
+  No encoding (YUV to /dev/null): 1152x648: 75 | 640x360: 91. 120 fps not reached; frame gaps
+  are uneven. Cropped view not yet checked on the typebars (camera was off the typewriter).
