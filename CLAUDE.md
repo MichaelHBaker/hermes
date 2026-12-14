@@ -2,7 +2,8 @@
 
 Hermes = a vintage Hermes typewriter whose typing is captured and echoed to an iPad as an
 email. The operator uses the typewriter normally. Never modify the typewriter irreversibly
-(no cutting/drilling) without asking.
+(no cutting/drilling/permanent glue) without asking.
+Objectives: (1) no irreversible interventions; (2) secondary: nothing the operator can see or feel.
 
 Read this first, every session.
 

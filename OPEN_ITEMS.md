@@ -6,9 +6,12 @@ Hermes is a vintage Hermes portable typewriter (pale green, Paillard) that keeps
 normally for the operator (paper, typing) while every keystroke is captured electronically
 in sync and echoed on an iPad as an email. It is NOT a mobile robot: no drive, no wheels.
 
-1. **blocks** Keystroke sensing method: how to detect each key without hurting typing feel
-   (per-typebar/key switches, hall or optical sensors under the keys, microphone, camera on
-   the platen/type basket, ...). Must be reversible, i.e. no cutting or drilling the typewriter.
+1. **blocks** Keystroke sensing method. Objectives: (a) no irreversible intervention on the
+   typewriter (no cutting, drilling, permanent glue); (b) secondary: changes not noticeable to
+   the operator. Options: per-typebar/key switches, hall or optical sensors, microphone, camera.
+   First method to test: a camera (ArduCam 12MP Camera Module 3, on the bench in a cover piece)
+   - it meets (a) but FAILS (b) because the operator can see it. Record the result of the test
+   and keep the other methods as candidates.
 2. **blocks** What counts as "typing": letters and symbols, shift/shift-lock, space,
    backspace (mechanical, no erase), tab, carriage return/line feed, margin release,
    overstrike, dead keys. How is a mis-strike or overstrike shown in the email?
