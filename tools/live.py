@@ -249,7 +249,9 @@ white-space:pre-wrap;word-break:break-all;border-radius:6px}
 <button onclick="post('/undo')">Undo</button>
 <button onclick="post('/space')">Space</button>
 <button onclick="post('/clear')">Clear</button>
-<p id=m>connecting</p><div id=a></div><div id=t></div><img id=v>
+<p id=m>connecting</p><div id=a></div><div id=t></div>
+<p>Brightness <input id=b type=range min=50 max=300 value=150 oninput=look()>
+Contrast <input id=c type=range min=50 max=300 value=150 oninput=look()></p><img id=v>
 <script>
 const post = u => fetch(u, {method: 'POST'});
 async function watch() {
@@ -264,7 +266,12 @@ function picture() {
   v.onload = v.onerror = () => setTimeout(picture, 1500);
   v.src = '/frame.bmp?' + Date.now();
 }
-watch(); picture();
+function look() {
+  v.style.filter = `brightness(${b.value}%) contrast(${c.value}%)`;
+  localStorage.look = b.value + ' ' + c.value;
+}
+if (localStorage.look) [b.value, c.value] = localStorage.look.split(' ');
+look(); watch(); picture();
 </script>"""
 
 
