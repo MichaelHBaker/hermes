@@ -1,0 +1,27 @@
+# Proof of concept 1 - camera on the cover panel
+
+Date: 2026-12-14. Goal: find out whether a camera looking at the typebars can tell which key
+was struck, and whether shift can be seen. Not a final design: it fails the "operator can't
+see it" objective, but is fully reversible.
+
+## Setup (all attached with museum wax, nothing permanent)
+- Camera 1 on the inside of the removable cover panel, looking at one half of the type basket
+  (typebars at rest and as they swing to the platen), also seeing the basket movement caused
+  by shift.
+- A second camera, mounted symmetrically on the other side of the cover panel, would cover the
+  other half. NOT part of the first test.
+- Compute: Raspberry Pi Zero 2 W (40-pin header fitted).
+- Power: piggy-back battery board under the Pi (Pi-branded, USB-C, ON/OFF and AUTO switches,
+  pogo pins to the Pi's 5 V), with a MakerHawk 1000 mAh 3.7 V (3.7 Wh) LiPo soldered to it.
+- Camera: ArduCam 12MP Camera Module 3 (autofocus) via a flat ribbon cable.
+
+## Things to check before powering up (from robot 1 lessons)
+- Several pins on the Pi Zero's header (roughly pins in the middle of the top row) show black
+  residue/scorching. Inspect, continuity-test and clean or replace the header before use.
+- Confirm the battery board really has an over-discharge cutoff; robot 1 destroyed a pack.
+  Check the LiPo's own protection board too. Record the pack voltage the board cuts out at.
+- The Pi Zero has ONE camera port: a second camera needs another Pi, a USB camera or a
+  multiplexer.
+- Camera Module 3 has a minimum focus distance (~10 cm); check it against the mounting distance.
+- Frame rate: a fast typist hits keys faster than 30 fps can resolve; find out what rate the
+  camera mode gives and whether typebars can be told apart.

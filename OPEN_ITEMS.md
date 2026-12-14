@@ -11,17 +11,19 @@ in sync and echoed on an iPad as an email. It is NOT a mobile robot: no drive, n
    the operator. Options: per-typebar/key switches, hall or optical sensors, microphone, camera.
    First method to test: a camera (ArduCam 12MP Camera Module 3, on the bench in a cover piece)
    - it meets (a) but FAILS (b) because the operator can see it. Record the result of the test
-   and keep the other methods as candidates.
-2. **blocks** What counts as "typing": letters and symbols, shift/shift-lock, space,
+   and keep the other methods as candidates. Setup and pre-power checks: `docs/POC1_camera.md`.
+2. **blocks** Pre-power inspection of the Pi Zero header (black residue on several pins) and
+   confirm the battery board's low-voltage cutoff, before the first test.
+3. **blocks** What counts as "typing": letters and symbols, shift/shift-lock, space,
    backspace (mechanical, no erase), tab, carriage return/line feed, margin release,
    overstrike, dead keys. How is a mis-strike or overstrike shown in the email?
-3. **blocks** Compute and link to the iPad: small board inside the case (Pi Zero 2 W, ESP32,
+4. **blocks** Compute and link to the iPad: small board inside the case (Pi Zero 2 W, ESP32,
    Pi 5 as on Robbie)? Wi-Fi or Bluetooth to the iPad? Where does the email actually get sent from?
-4. Email behaviour: live draft, one email per page, or send on a button/gesture? Recipient,
+5. Email behaviour: live draft, one email per page, or send on a button/gesture? Recipient,
    subject, format (plain text vs scan-like layout), line breaks matching the paper.
-5. Power: the 3.7 V LiPos on the bench (e.g. MakerHawk 1000 mAh) or USB-C? Charging inside the
+6. Power: the 3.7 V LiPos on the bench (e.g. MakerHawk 1000 mAh) or USB-C? Charging inside the
    case, low-voltage cutoff, on/off switch that breaks both poles.
-6. Mounting inside the case and access: wiring routes, removable plates, USB-C/SD/LED/button
+7. Mounting inside the case and access: wiring routes, removable plates, USB-C/SD/LED/button
    reachable with the case closed, label both ends of every wire.
-7. Is any camera/microphone/voice feature wanted at all (robot 1 had them), or typing capture only?
-8. Later: ssh host, device image, systemd service (hardware access not set up yet).
+8. Is any camera/microphone/voice feature wanted at all (robot 1 had them), or typing capture only?
+9. Later: ssh host, device image, systemd service (hardware access not set up yet).
