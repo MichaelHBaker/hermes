@@ -16,8 +16,10 @@ see it" objective, but is fully reversible.
 - Camera: ArduCam 12MP Camera Module 3 (autofocus) via a flat ribbon cable.
 
 ## Things to check before powering up (from robot 1 lessons)
-- Several pins on the Pi Zero's header (roughly pins in the middle of the top row) show black
-  residue/scorching. Inspect, continuity-test and clean or replace the header before use.
+- The Pi Zero header pins are cut off ON PURPOSE so the cover panel can close; no connections
+  to the header pins are planned. (The dark marks in the photos are from that, not a fault.)
+- Cover panel looks like painted metal: keep trimmed pin stubs, pogo pins and solder joints
+  insulated from it (e.g. Kapton tape), and check the battery wires are not pinched on closing.
 - Confirm the battery board really has an over-discharge cutoff; robot 1 destroyed a pack.
   Check the LiPo's own protection board too. Record the pack voltage the board cuts out at.
 - The Pi Zero has ONE camera port: a second camera needs another Pi, a USB camera or a
