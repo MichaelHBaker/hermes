@@ -16,7 +16,7 @@ Read this first, every session.
   (both TBD for Hermes); flag any pin change (both need updating).
 
 ## Git
-- Standing OK for Claude to commit and push to `main`: **not yet asked. Ask once, record here.**
+- Standing OK (owner, 2026-12-14): Claude commits and pushes code and docs to `main` itself.
 - Stage files BY NAME only, never `git add -A` / `git add .` (the repo is public and the
   folder may hold private documents).
 - Never commit biometric data (faces, voice prints), calibration files kept on the robot
