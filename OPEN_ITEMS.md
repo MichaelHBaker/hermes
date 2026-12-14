@@ -26,4 +26,5 @@ in sync and echoed on an iPad as an email. It is NOT a mobile robot: no drive, n
 7. Mounting inside the case and access: wiring routes, removable plates, USB-C/SD/LED/button
    reachable with the case closed, label both ends of every wire.
 8. Is any camera/microphone/voice feature wanted at all (robot 1 had them), or typing capture only?
-9. Later: ssh host, device image, systemd service (hardware access not set up yet).
+9. Later: systemd service. (Done 2026-12-14: SD image and `ssh hermes`.) Still to do on the Pi:
+   persistent journal, then updates.
