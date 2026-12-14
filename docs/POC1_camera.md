@@ -42,3 +42,8 @@ see it" objective, but is fully reversible.
   clearly for the first three keys and the furthest bar (3/4); positions step outward in key
   order. Not yet every key: some pairs do not match - basket vibration adds noise to the
   difference image. Next: identify the bar from the rest position it leaves, not the whole diff.
+- Resting-dot tracking (`tools/track_bars.py`) on the mapping clip, after removing basket shake:
+  h j k l u i o p 9 each gave exactly 2 strikes on one bar of their own (18 of 18), in order
+  (dot index 7 11 15 19 10 14 18 22 20). 0 and 3/4 (4 strikes) not resolved: only three brief
+  movements of the outermost bar at the frame edge (43-44 s), beyond the tracked dots.
+- So the camera position needs to show the far end of the basket fully.
