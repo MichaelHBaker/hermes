@@ -17,11 +17,12 @@ W, H = 768, 432
 FRAME = W * H * 3 // 2
 CAMERA = ["rpicam-vid", "-n", "-t", "0", "--mode", "1536:864", "--width", str(W), "--height",
           str(H), "--framerate", "60", "--codec", "yuv420", "--autofocus-mode", "auto",
-          "--shutter", "4000", "--flush", "-o", "-"]
+          "--shutter", "12000", "--ev", "1.5", "--flush", "-o", "-"]
 # where the shafts are in the picture: specific to the camera position of 2026-12-14
 AREA = [(0, 0), (767, 0), (767, 240), (690, 285), (640, 285), (560, 240), (470, 180),
         (400, 135), (300, 98), (150, 60), (0, 38)]
 LETTERS = "yuiophjklnm"
+ACROSS = "yhnujmikolp"  # the order of their typebars in the picture, left to right
 CALIB = Path.home() / "calib.json"
 ON, OFF, HOLD = 0.7, 0.3, 4  # dark fraction to strike, to re-arm, frames it must last
 
@@ -56,7 +57,7 @@ def find_stripes(rest):
             area = (bottom - top) * (right - left)
             mean = (total[bottom][right] - total[top][right] - total[bottom][left]
                     + total[top][left]) / area
-            if rest[y * W + x] > mean + 10 and rest[y * W + x] > 70:
+            if rest[y * W + x] > mean * 1.2 + 4 and rest[y * W + x] > 30:
                 bright.add(y * W + x)
     # erode so neighbouring stripes do not touch
     core = {p for p in bright if p + 1 in bright and p + W in bright and p + W + 1 in bright}
@@ -77,7 +78,7 @@ def find_stripes(rest):
         n = 24
         points = [max(part[len(part) * i // n: len(part) * (i + 1) // n], key=rest.__getitem__)
                   for i in range(n)]
-        stripes.append((points, [rest[p] - 40 for p in points]))
+        stripes.append((points, [rest[p] * 0.55 for p in points]))
     stripes.sort(key=lambda s: s[0][0] % W + 0.8 * (s[0][0] // W))
     return stripes
 
@@ -162,6 +163,8 @@ class State:
     def map_stripes(self):
         rest = bytes(sorted(v)[len(v) // 2] for v in zip(*self.samples))
         self.samples = []
+        # kept for tuning the stripe finder on the exact picture it saw
+        CALIB.with_name("rest.pgm").write_bytes(b"P5 %d %d 255\n" % (W, H) + rest)
         self.stripes = find_stripes(rest)
         if len(self.stripes) < 10:
             self.message = f"only {len(self.stripes)} stripes found: check the camera view"
@@ -174,8 +177,15 @@ class State:
         if self.step is None:
             self.text += self.letters.get(stripe, "?")
         elif stripe not in self.letters:
-            self.letters[stripe] = LETTERS[self.step]
-            self.advance(1)
+            ask = LETTERS[self.step]
+            here = ACROSS.index(ask)
+            if all((other < stripe) == (ACROSS.index(c) < here)
+                   for other, c in self.letters.items()):
+                self.letters[stripe] = ask
+                self.message = f"got {ask}"
+                self.advance(1)
+            else:
+                self.message = f"saw a bar in the wrong place: type {ask} again"
 
     def advance(self, by):
         self.step += by
@@ -230,8 +240,13 @@ def picture():
     if not data:
         return b""
     w, h = W // 2, H // 2
-    body = b"".join(data[y * W: y * W + W: 2] for y in range(H - 2, -1, -2))
-    palette = b"".join(bytes((i, i, i, 0)) for i in range(256))
+    # shade 255 is kept for the green marks on the bars the detector is watching
+    body = bytearray(b"".join(data[y * W: y * W + W: 2] for y in range(H - 2, -1, -2))
+                     .translate(bytes(range(255)) + b"\xfe"))
+    for points, _ in state.stripes:
+        for p in points:
+            body[(h - 1 - p // W // 2) * w + p % W // 2] = 255
+    palette = b"".join(bytes((i, i, i, 0)) for i in range(255)) + bytes((0, 255, 0, 0))
     start = 54 + len(palette)
     return (struct.pack("<2sIHHI", b"BM", start + len(body), 0, 0, start)
             + struct.pack("<IiiHHIIiiII", 40, w, h, 1, 8, 0, len(body), 0, 0, 256, 0)
