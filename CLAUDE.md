@@ -1,5 +1,9 @@
 # CLAUDE.md - Hermes (robot 2)
 
+Hermes = a vintage Hermes typewriter whose typing is captured and echoed to an iPad as an
+email. The operator uses the typewriter normally. Never modify the typewriter irreversibly
+(no cutting/drilling) without asking.
+
 Read this first, every session.
 
 ## Before anything else
@@ -24,6 +28,8 @@ Read this first, every session.
 - No branches, PRs, amends, rebases or force-pushes unless the owner asks.
 
 ## Safety and design rules carried over from robot 1 (see docs/ROBOT1_LESSONS.md)
+Only the electrical, wiring, software and workflow rules apply; drive, mecanum, stereo and
+printing notes are mostly irrelevant.
 - Keyed connector for the Pi GPIO (no rotatable breakout); no DuPont for new work: screw,
   lever or solder connections only.
 - Low-voltage cutoff or alarm, plus pack voltage readable in software.

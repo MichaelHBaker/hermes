@@ -1,7 +1,11 @@
 # Hermes
 
-Robot 2, built on the lessons of robot 1 ("Robbie", a mecanum Pi 5 + Hailo voice
-catch-game robot). Status: **concept**: no hardware decisions made yet.
+Hermes is a vintage Hermes portable typewriter that captures what the operator types
+and echoes it, in sync, on an iPad as an email. The operator handles paper and typing as
+normal. Status: **concept**: sensing method and electronics not decided.
+
+Built with the electrical and workflow lessons of robot 1 ("Robbie", a mecanum Pi 5 robot);
+the mobile-robot parts do not apply here.
 
 ## Start here
 

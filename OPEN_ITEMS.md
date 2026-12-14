@@ -2,10 +2,23 @@
 
 Last updated: 2026-12-14
 
-1. **blocks** Purpose and size: what is Hermes for, and bigger or smaller than Robbie?
-2. **blocks** Drive: mecanum again, or differential / tracked / legged?
-3. **blocks** Compute: Pi 5 + Hailo again, or a different board?
-4. **blocks** Power: battery chemistry/voltage, 5 V capacity (8-10 A target), cutoff and isolation design.
-5. Sensors: which range sensors, and camera placement (faces vs floor).
-6. Audio: plain USB-powered speaker or I2S amp; mic with gain control or I2S mic.
-7. Later: ssh host, Pi image, systemd service (hardware access not set up yet).
+Hermes is a vintage Hermes portable typewriter (pale green, Paillard) that keeps working
+normally for the operator (paper, typing) while every keystroke is captured electronically
+in sync and echoed on an iPad as an email. It is NOT a mobile robot: no drive, no wheels.
+
+1. **blocks** Keystroke sensing method: how to detect each key without hurting typing feel
+   (per-typebar/key switches, hall or optical sensors under the keys, microphone, camera on
+   the platen/type basket, ...). Must be reversible, i.e. no cutting or drilling the typewriter.
+2. **blocks** What counts as "typing": letters and symbols, shift/shift-lock, space,
+   backspace (mechanical, no erase), tab, carriage return/line feed, margin release,
+   overstrike, dead keys. How is a mis-strike or overstrike shown in the email?
+3. **blocks** Compute and link to the iPad: small board inside the case (Pi Zero 2 W, ESP32,
+   Pi 5 as on Robbie)? Wi-Fi or Bluetooth to the iPad? Where does the email actually get sent from?
+4. Email behaviour: live draft, one email per page, or send on a button/gesture? Recipient,
+   subject, format (plain text vs scan-like layout), line breaks matching the paper.
+5. Power: the 3.7 V LiPos on the bench (e.g. MakerHawk 1000 mAh) or USB-C? Charging inside the
+   case, low-voltage cutoff, on/off switch that breaks both poles.
+6. Mounting inside the case and access: wiring routes, removable plates, USB-C/SD/LED/button
+   reachable with the case closed, label both ends of every wire.
+7. Is any camera/microphone/voice feature wanted at all (robot 1 had them), or typing capture only?
+8. Later: ssh host, device image, systemd service (hardware access not set up yet).
