@@ -38,3 +38,7 @@ see it" objective, but is fully reversible.
   first 13 s; 11 keys were requested (likely typing began before the camera did - not confirmed).
 - Frame rate: asked 56 fps, got 43 fps (about a third of frame gaps doubled). To fix before
   testing fast typing.
+- Mapping clip (75 s, each key typed twice): 23 movements found. Repeats matched each other
+  clearly for the first three keys and the furthest bar (3/4); positions step outward in key
+  order. Not yet every key: some pairs do not match - basket vibration adds noise to the
+  difference image. Next: identify the bar from the rest position it leaves, not the whole diff.
