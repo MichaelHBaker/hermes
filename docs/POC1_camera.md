@@ -70,3 +70,7 @@ see it" objective, but is fully reversible.
   stripe in two separate recordings; group order in the last one (h j 3/4 h j 3/4) all correct,
   runner-up stripe far behind. NOT solved: counting repeats of one key - darkness overlaps between
   fast repeat strokes and simple pulse counting gives 17 to 30 depending on threshold (true 18).
+- Counting by motion bursts (`tools/count_strokes.py`): h and j groups right 6 of 6 at the best
+  setting; 3/4 groups wrong (4, 2, 2 instead of 3). Settings were picked on the same data, and the
+  signal is for the whole basket, so overlapping keys would mix. Not reliable enough; consider a
+  separate one-per-strike sensor or microphone for the count.
