@@ -66,3 +66,7 @@ see it" objective, but is fully reversible.
 - 1536x864 mode at 768x432 sustained 79 fps for 30 s (worst gap 25 ms). First typing clip at this
   rate is inconclusive: movement only in the first 6 s. Narrower view cuts off the outermost bars
   and most h/j shafts sit at the top edge, so the stripe mask needs refitting or the camera re-aim.
+- First recordings with the page buttons (81 fps, `tools/rounds.py`): h, j, 3/4 map to the same
+  stripe in two separate recordings; group order in the last one (h j 3/4 h j 3/4) all correct,
+  runner-up stripe far behind. NOT solved: counting repeats of one key - darkness overlaps between
+  fast repeat strokes and simple pulse counting gives 17 to 30 depending on threshold (true 18).
