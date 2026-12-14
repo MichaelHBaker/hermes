@@ -1,0 +1,22 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+dist/
+build/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.env
+*.log
+.vscode/
+.claude/settings.local.json
+~$*
+
+# Private data (never commit)
+faces/
+voiceprints/
+*.voiceprint
+stereo_cal.json
+*.key
+*.pem
