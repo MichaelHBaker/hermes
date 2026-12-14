@@ -1,0 +1,317 @@
+"""Live typing on a web page: run on the Pi, open http://hermes.local:8000 . Standard library only.
+
+A typebar's shaft is a bright stripe at rest; when the bar swings, its stripe goes dark.
+"Calibrate" photographs the resting stripes, then asks for each letter once to learn which is which.
+"""
+import json
+import signal
+import struct
+import subprocess
+import sys
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from operator import itemgetter, lt
+from pathlib import Path
+
+W, H = 768, 432
+FRAME = W * H * 3 // 2
+CAMERA = ["rpicam-vid", "-n", "-t", "0", "--mode", "1536:864", "--width", str(W), "--height",
+          str(H), "--framerate", "60", "--codec", "yuv420", "--autofocus-mode", "auto",
+          "--shutter", "4000", "--flush", "-o", "-"]
+# where the shafts are in the picture: specific to the camera position of 2026-12-14
+AREA = [(0, 0), (767, 0), (767, 240), (690, 285), (640, 285), (560, 240), (470, 180),
+        (400, 135), (300, 98), (150, 60), (0, 38)]
+LETTERS = "yuiophjklnm"
+CALIB = Path.home() / "calib.json"
+ON, OFF, HOLD = 0.7, 0.3, 4  # dark fraction to strike, to re-arm, frames it must last
+
+
+def limits():
+    """For each row, the lowest column range inside AREA: a list of (first, last) columns."""
+    rows = []
+    for y in range(H):
+        xs = []
+        for (x1, y1), (x2, y2) in zip(AREA, AREA[1:] + AREA[:1]):
+            if (y1 <= y < y2) or (y2 <= y < y1):
+                xs.append(x1 + (y - y1) * (x2 - x1) / (y2 - y1))
+        xs.sort()
+        rows.append((int(xs[0]), int(xs[-1])) if len(xs) > 1 else (0, -1))
+    return rows
+
+
+def find_stripes(rest):
+    """rest: W*H grayscale bytes. Returns [(pixel indexes, dark thresholds)] per stripe."""
+    total = [[0] * (W + 1)]
+    for y in range(H):
+        run, row, above = 0, [0], total[-1]
+        for x in range(W):
+            run += rest[y * W + x]
+            row.append(above[x + 1] + run)
+        total.append(row)
+    bright = set()
+    for y, (first, last) in enumerate(limits()):
+        top, bottom = max(y - 10, 0), min(y + 11, H)
+        for x in range(first, last + 1):
+            left, right = max(x - 10, 0), min(x + 11, W)
+            area = (bottom - top) * (right - left)
+            mean = (total[bottom][right] - total[top][right] - total[bottom][left]
+                    + total[top][left]) / area
+            if rest[y * W + x] > mean + 10 and rest[y * W + x] > 70:
+                bright.add(y * W + x)
+    # erode so neighbouring stripes do not touch
+    core = {p for p in bright if p + 1 in bright and p + W in bright and p + W + 1 in bright}
+    stripes = []
+    while core:
+        stack = [core.pop()]
+        part = []
+        while stack:
+            p = stack.pop()
+            part.append(p)
+            for q in (p - 1, p + 1, p - W, p + W):
+                if q in core:
+                    core.remove(q)
+                    stack.append(q)
+        if len(part) < 120:
+            continue
+        part.sort(key=lambda p: p % W)
+        n = 24
+        points = [max(part[len(part) * i // n: len(part) * (i + 1) // n], key=rest.__getitem__)
+                  for i in range(n)]
+        stripes.append((points, [rest[p] - 40 for p in points]))
+    stripes.sort(key=lambda s: s[0][0] % W + 0.8 * (s[0][0] // W))
+    return stripes
+
+
+class Detector:
+    def __init__(self, stripes):
+        self.stripes = stripes
+        self.cache = {}
+        self.offset = (0, 0)  # how far the basket has moved since the resting picture
+        self.run = [0] * len(stripes)
+        self.armed = [True] * len(stripes)
+
+    def dark(self, frame, offset):
+        """Dark fraction of every stripe, looking `offset` pixels from the resting place."""
+        if offset not in self.cache:
+            move = offset[1] * W + offset[0]
+            self.cache[offset] = [
+                (itemgetter(*[min(max(p + move, 0), W * H - 1) for p in points]), limit)
+                for points, limit in self.stripes]
+        return [sum(map(lt, get(frame), limit)) / len(limit) for get, limit in self.cache[offset]]
+
+    def follow(self, frame):
+        """Step one pixel towards wherever most stripes are still bright."""
+        x, y = self.offset
+        best = None
+        for dx, dy in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
+            offset = (min(max(x + dx, -12), 12), min(max(y + dy, -12), 12))
+            dark = self.dark(frame, offset)
+            score = sum(sorted(dark)[:-3])  # ignore the bars that are swinging
+            if best is None or score < best[0]:
+                best = (score, offset, dark)
+        self.offset = best[1]
+        return best[2]
+
+    def feed(self, frame):
+        """Returns the stripe numbers struck in this frame."""
+        dark = self.follow(frame)
+        if sum(d > ON for d in dark) > 6:  # a hand or the light
+            return []
+        struck = []
+        for i, d in enumerate(dark):
+            self.run[i] = self.run[i] + 1 if d > ON else 0
+            if self.armed[i] and self.run[i] == HOLD:
+                struck.append(i)
+                self.armed[i] = False
+            elif d < OFF:
+                self.armed[i] = True
+        return struck
+
+
+class State:
+    def __init__(self):
+        self.detector = None
+        self.stripes = []
+        self.letters = {}  # stripe number -> letter
+        self.text = ""
+        self.step = None  # index into LETTERS while calibrating
+        self.message = "press Calibrate"
+        self.latest = b""
+        self.samples = []  # resting frames being collected
+        self.collect = 0
+        self.count = 0  # frames processed
+
+    def load(self):
+        try:
+            data = json.loads(CALIB.read_text())
+        except (OSError, ValueError):
+            return
+        self.stripes = data["stripes"]
+        self.letters = {int(k): v for k, v in data["letters"].items()}
+        self.detector = Detector(self.stripes)
+        self.message = "ready (saved calibration)"
+
+    def save(self):
+        CALIB.write_text(json.dumps({"stripes": self.stripes, "letters": self.letters}))
+
+    def calibrate(self):
+        self.detector, self.step, self.letters, self.text = None, None, {}, ""
+        self.message = "hands off: looking at the resting bars..."
+        self.samples, self.collect = [], 90
+
+    def map_stripes(self):
+        rest = bytes(sorted(v)[len(v) // 2] for v in zip(*self.samples))
+        self.samples = []
+        self.stripes = find_stripes(rest)
+        if len(self.stripes) < 10:
+            self.message = f"only {len(self.stripes)} stripes found: check the camera view"
+            return
+        self.detector = Detector(self.stripes)
+        self.step = 0
+        self.message = f"{len(self.stripes)} bars found"
+
+    def struck(self, stripe):
+        if self.step is None:
+            self.text += self.letters.get(stripe, "?")
+        elif stripe not in self.letters:
+            self.letters[stripe] = LETTERS[self.step]
+            self.advance(1)
+
+    def advance(self, by):
+        self.step += by
+        if self.step >= len(LETTERS):
+            self.step, self.message = None, "ready: type"
+            self.save()
+
+    def undo(self):
+        if self.step:
+            self.step -= 1
+            self.letters = {k: v for k, v in self.letters.items() if v != LETTERS[self.step]}
+        else:
+            self.text = self.text[:-1]
+
+    def status(self):
+        ask = LETTERS[self.step] if self.step is not None else None
+        return {"text": self.text[-400:], "ask": ask, "message": self.message,
+                "frames": self.count}
+
+    def frame(self, data):
+        """data: one grayscale W*H frame."""
+        self.latest = data
+        self.count += 1
+        if self.collect:
+            self.collect -= 1
+            if self.collect % 10 == 0:
+                self.samples.append(data)
+            if not self.collect:
+                self.map_stripes()
+        elif self.detector:
+            for stripe in self.detector.feed(data):
+                self.struck(stripe)
+
+
+state = State()
+lock = threading.Lock()
+
+
+def watch(proc):
+    while True:
+        data = proc.stdout.read(FRAME)
+        if len(data) < FRAME:
+            state.message = "camera stopped"
+            return
+        with lock:
+            state.frame(data[: W * H])
+
+
+def picture():
+    """Half-size grayscale BMP of the latest frame."""
+    data = state.latest
+    if not data:
+        return b""
+    w, h = W // 2, H // 2
+    body = b"".join(data[y * W: y * W + W: 2] for y in range(H - 2, -1, -2))
+    palette = b"".join(bytes((i, i, i, 0)) for i in range(256))
+    start = 54 + len(palette)
+    return (struct.pack("<2sIHHI", b"BM", start + len(body), 0, 0, start)
+            + struct.pack("<IiiHHIIiiII", 40, w, h, 1, 8, 0, len(body), 0, 0, 256, 0)
+            + palette + body)
+
+
+PAGE = b"""<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width">
+<title>Hermes live</title>
+<style>body{margin:8px;background:#111;color:#eee;font:18px sans-serif}
+button{font:20px sans-serif;margin:4px;padding:12px 20px}
+#t{font:32px monospace;background:#fff;color:#000;min-height:4em;padding:12px;
+white-space:pre-wrap;word-break:break-all;border-radius:6px}
+#a{font:bold 40px monospace;color:#fc0;margin:8px}img{width:100%;max-width:768px}</style>
+<button onclick="post('/calibrate')">Calibrate</button>
+<button onclick="post('/undo')">Undo</button>
+<button onclick="post('/space')">Space</button>
+<button onclick="post('/clear')">Clear</button>
+<p id=m>connecting</p><div id=a></div><div id=t></div><img id=v>
+<script>
+const post = u => fetch(u, {method: 'POST'});
+async function watch() {
+  try {
+    const j = await (await fetch('/status', {cache: 'no-store'})).json();
+    m.textContent = j.message; t.textContent = j.text;
+    a.textContent = j.ask ? 'type: ' + j.ask : '';
+  } catch (e) { m.textContent = 'connection lost, retrying'; }
+  setTimeout(watch, 200);
+}
+function picture() {
+  v.onload = v.onerror = () => setTimeout(picture, 1500);
+  v.src = '/frame.bmp?' + Date.now();
+}
+watch(); picture();
+</script>"""
+
+
+class Handler(BaseHTTPRequestHandler):
+    def reply(self, kind, body, code=200):
+        self.send_response(code)
+        self.send_header("Content-Type", kind)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        try:
+            self.wfile.write(body)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+
+    def do_GET(self):
+        if self.path.startswith("/frame.bmp"):
+            body = picture()
+            self.reply("image/bmp", body, 200 if body else 503)
+        elif self.path == "/status":
+            self.reply("application/json", json.dumps(state.status()).encode())
+        else:
+            self.reply("text/html", PAGE)
+
+    def do_POST(self):
+        with lock:
+            if self.path == "/calibrate":
+                state.calibrate()
+            elif self.path == "/undo":
+                state.undo()
+            elif self.path == "/space":
+                state.text += " "
+            elif self.path == "/clear":
+                state.text = ""
+        self.reply("application/json", json.dumps(state.status()).encode())
+
+    def log_message(self, *args):
+        pass
+
+
+if __name__ == "__main__":
+    state.load()
+    camera = subprocess.Popen(CAMERA, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                              bufsize=FRAME * 2)
+    threading.Thread(target=watch, args=(camera,), daemon=True).start()
+    signal.signal(signal.SIGTERM, lambda *a: sys.exit(0))
+    try:
+        ThreadingHTTPServer(("0.0.0.0", 8000), Handler).serve_forever()
+    finally:
+        camera.terminate()

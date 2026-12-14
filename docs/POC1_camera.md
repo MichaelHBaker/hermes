@@ -74,3 +74,6 @@ see it" objective, but is fully reversible.
   setting; 3/4 groups wrong (4, 2, 2 instead of 3). Settings were picked on the same data, and the
   signal is for the whole basket, so overlapping keys would mix. Not reliable enough; consider a
   separate one-per-strike sensor or microphone for the count.
+- Live page (`tools/live.py`, port 8000): runs on the Pi Zero 2 W at about 60 fps, about a quarter
+  of one core for Python. Follows basket shift. On recorded clips key order was mostly right with
+  some stray and missed strikes (3/4, the outermost bar, is weakest). Live accuracy not yet tested.
