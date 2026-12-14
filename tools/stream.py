@@ -3,8 +3,8 @@ import subprocess
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-CMD = ["rpicam-vid", "-n", "-t", "0", "--codec", "mjpeg", "--mode", "2304:1296",
-       "--width", "1152", "--height", "648", "--framerate", "15",
+CMD = ["rpicam-vid", "-n", "-t", "0", "--codec", "mjpeg", "--mode", "1536:864",
+       "--width", "768", "--height", "432", "--framerate", "15",
        "--autofocus-mode", "continuous", "-o", "-"]
 
 frame = b""
