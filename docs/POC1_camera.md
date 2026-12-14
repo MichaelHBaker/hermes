@@ -59,3 +59,7 @@ see it" objective, but is fully reversible.
   H.264 1152x648: 60 | 768x432: 80 | 640x360: 83 | 512x288: 88.
   No encoding (YUV to /dev/null): 1152x648: 75 | 640x360: 91. 120 fps not reached; frame gaps
   are uneven. Cropped view not yet checked on the typebars (camera was off the typewriter).
+- BETTER METHOD (owner's idea): watch the dark area each shaft leaves (`tools/strikes_stripes.py`).
+  Mapping clip: 18 of 18 named consistently (9 keys x 2), winner far ahead of the next stripe,
+  quiet frames near zero. Shift clip: all strikes detected, 0 and 3/4 named consistently, but the
+  1-2 frame h/H strikes are not yet named consistently. Next: higher frame rate, retest.
