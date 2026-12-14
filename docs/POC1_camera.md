@@ -27,3 +27,9 @@ see it" objective, but is fully reversible.
 - Camera Module 3 has a minimum focus distance (~10 cm); check it against the mounting distance.
 - Frame rate: a fast typist hits keys faster than 30 fps can resolve; find out what rate the
   camera mode gives and whether typebars can be told apart.
+
+## Bench results (2026-12-14)
+- Boots on battery alone; no under-voltage flags. The Pi restarted once after `sudo poweroff` while
+  still powered: after shutdown, switch the board OFF within about 15 s.
+- Camera detected: imx708_wide (Camera Module 3 Wide). Modes: 1536x864 at 120 fps (cropped),
+  2304x1296 at 56 fps, 4608x2592 at 14 fps.
