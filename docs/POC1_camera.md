@@ -50,3 +50,8 @@ see it" objective, but is fully reversible.
 - The carriage was LOCKED during the clips above (owner confirmed afterwards); with it locked some
   keys do not work. Likely reason 0 and 3/4 were not found - to confirm by retesting unlocked.
   Unlocked typing moves the carriage (bell, returns), which the tests so far have not included.
+- Shift test (carriage unlocked): shift moves the basket (-21,-36) px in the 1152x648 picture and
+  holds; all three holds detected by template matching, under 2 px otherwise. Strikes are visible
+  in both positions, and 3/4 now strikes. BUT these strikes last only a frame or few (earlier ones
+  ~1/3 s), so resting-dot tracking caught only some. Next: detect from the bar shafts, and find
+  the dot row automatically (the camera had moved between clips).
