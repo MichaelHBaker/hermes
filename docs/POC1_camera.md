@@ -86,3 +86,7 @@ see it" objective, but is fully reversible.
 - Live test of the looser rule: "jjolyymillliionpuuphill", 5 extra and 1 lost: worse.
   Reverted to 4 frames / re-arm below 0.3. The page now logs per-bar darkness (~/trace.bin on
   the Pi) so the rule can be tuned on real typing.
+- Tuned on the logged bar darkness of two runs of "jolly million pup hill". Old rule: both runs
+  "jolymilionpuphil" (every ll lost, all else right). Strike = over 0.8 for 4 frames, re-arm below
+  0.8, gap 10: both runs exact on replay (24 nearby settings also exact). Tuned on one phrase;
+  needs a live test on different words.

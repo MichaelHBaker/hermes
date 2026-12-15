@@ -24,8 +24,9 @@ AREA = [(0, 0), (767, 0), (767, 240), (690, 285), (640, 285), (560, 240), (470, 
 LETTERS = "yuiophjklnm"
 ACROSS = "yhnujmikolp"  # the order of their typebars in the picture, left to right
 CALIB = Path.home() / "calib.json"
-ON, HOLD = 0.7, 4  # dark fraction that is a strike, frames it must last
-REARM, GAP = 0.3, 10  # must lighten to this, and wait this many frames, to strike again
+ON = 0.7  # dark fraction that counts a bar as moving
+STRIKE, HOLD = 0.8, 4  # typing: darkness of a strike, frames it must last
+REARM, GAP = 0.8, 10  # must lighten below this, and wait this many frames, to strike again
 OFF = 0.3  # calibrating: darkness below this is ignored
 QUIET = 30  # calibrating: still frames that end a movement
 ENOUGH = 4.0  # calibrating: least summed darkness that counts as a key, not a flicker
@@ -126,7 +127,7 @@ class Detector:
         struck = []
         self.count += 1
         for i, d in enumerate(dark):
-            self.run[i] = self.run[i] + 1 if d > ON else 0
+            self.run[i] = self.run[i] + 1 if d > STRIKE else 0
             if self.armed[i] and self.run[i] >= HOLD and self.count - self.when[i] >= GAP:
                 struck.append(i)
                 self.armed[i], self.when[i] = False, self.count
