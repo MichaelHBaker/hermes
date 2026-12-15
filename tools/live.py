@@ -184,7 +184,8 @@ class State:
 
     def struck(self, stripe):
         if self.step is None:
-            self.text += self.letters.get(stripe, "?")
+            # untaught bars are ignored: the dim edge ones flicker like strikes
+            self.text += self.letters.get(stripe, "")
         elif stripe not in self.letters:
             ask = LETTERS[self.step]
             here = ACROSS.index(ask)
