@@ -77,3 +77,6 @@ see it" objective, but is fully reversible.
 - Live page (`tools/live.py`, port 8000): runs on the Pi Zero 2 W at about 60 fps, about a quarter
   of one core for Python. Follows basket shift. On recorded clips key order was mostly right with
   some stray and missed strikes (3/4, the outermost bar, is weakest). Live accuracy not yet tested.
+- First good live test (2026-12-14): typed "jolly million pup hill", page showed
+  "jjollymilionpuphil". No wrong letters; one extra j; two double letters lost (of 3 "ll").
+  Calibration waits for each movement to settle and takes the darkest bar (minimum score 4).
