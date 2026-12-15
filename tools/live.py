@@ -24,7 +24,9 @@ AREA = [(0, 0), (767, 0), (767, 240), (690, 285), (640, 285), (560, 240), (470, 
 LETTERS = "yuiophjklnm"
 ACROSS = "yhnujmikolp"  # the order of their typebars in the picture, left to right
 CALIB = Path.home() / "calib.json"
-ON, OFF, HOLD = 0.7, 0.3, 4  # dark fraction to strike, to re-arm, frames it must last
+ON, HOLD = 0.7, 3  # dark fraction that is a strike, frames it must last
+REARM, GAP = 0.5, 10  # must lighten to this, and wait this many frames, to strike again
+OFF = 0.3  # calibrating: darkness below this is ignored
 QUIET = 30  # calibrating: still frames that end a movement
 ENOUGH = 4.0  # calibrating: least summed darkness that counts as a key, not a flicker
 
@@ -92,6 +94,7 @@ class Detector:
         self.offset = (0, 0)  # how far the basket has moved since the resting picture
         self.run = [0] * len(stripes)
         self.armed = [True] * len(stripes)
+        self.count, self.when = 0, [-GAP] * len(stripes)  # frame number of each last strike
 
     def dark(self, frame, offset):
         """Dark fraction of every stripe, looking `offset` pixels from the resting place."""
@@ -121,12 +124,13 @@ class Detector:
         if sum(d > ON for d in dark) > 6:  # a hand or the light
             return []
         struck = []
+        self.count += 1
         for i, d in enumerate(dark):
             self.run[i] = self.run[i] + 1 if d > ON else 0
-            if self.armed[i] and self.run[i] == HOLD:
+            if self.armed[i] and self.run[i] >= HOLD and self.count - self.when[i] >= GAP:
                 struck.append(i)
-                self.armed[i] = False
-            elif d < OFF:
+                self.armed[i], self.when[i] = False, self.count
+            elif d < REARM:
                 self.armed[i] = True
         return struck
 

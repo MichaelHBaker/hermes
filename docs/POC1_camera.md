@@ -80,3 +80,6 @@ see it" objective, but is fully reversible.
 - First good live test (2026-12-14): typed "jolly million pup hill", page showed
   "jjollymilionpuphil". No wrong letters; one extra j; two double letters lost (of 3 "ll").
   Calibration waits for each movement to settle and takes the darkest bar (minimum score 4).
+- Double letters: strike rule changed (dark 3 frames, re-arm below 0.5, 10-frame gap). On the
+  confirmed two-round clip at 60 fps: 14 of 18 repeats (was 10), 2 stray. On the other clip the
+  counts are 4 and 5 where probably 3 were typed, so extra letters are possible. Not yet live tested.
