@@ -50,4 +50,5 @@ printing notes are mostly irrelevant.
 - Pi: Zero 2 W, Raspberry Pi OS Lite 64-bit (trixie), host `hermes`; laptop `~/.ssh/config` has
   `Host hermes` (key login, user `michael`). sudo needs a password: the owner runs sudo commands.
 - Wi-Fi: iPhone hotspot with "Maximize Compatibility" ON (the Zero 2 W is 2.4 GHz only).
-- Deploy service: TBD
+- Deploy service: TBD. For now `scp tools/live.py hermes:live.py` and run it with nohup;
+  see "How to run" in `docs/POC1_camera.md`.

@@ -4,6 +4,22 @@ Date: 2026-12-14. Goal: find out whether a camera looking at the typebars can te
 was struck, and whether shift can be seen. Not a final design: it fails the "operator can't
 see it" objective, but is fully reversible.
 
+## How to run (state at end of 2026-12-14)
+Two pages share port 8000 on the Pi; run one at a time. Open http://hermes.local:8000 .
+- `tools/live.py` - live typing: Calibrate (hands off, then type y u i o p h j k l n m), then
+  type. Keeps `~/calib.json`, `~/rest.pgm`, and logs `~/trace.bin` (bar darkness) and
+  `~/moves.bin` (carriage position), both restarted by Clear.
+- `tools/stream.py` - aiming view with Record/Stop; clips in `~/clips/`.
+
+Start (from the laptop), stop any running one first:
+
+    scp tools/live.py hermes:live.py
+    ssh hermes "pkill -f '[p]ython3 live'; pkill -f '[p]ython3 stream'"
+    ssh hermes "nohup timeout 7200 python3 live.py >live.log 2>&1 </dev/null &"
+
+Other scripts in `tools/` (`strikes*.py`, `track_bars.py`, `rounds.py`, `count_strokes.py`) are
+one-off analyses of that day's clips; the clips are not in the repo.
+
 ## Setup (all attached with museum wax, nothing permanent)
 - Camera 1 on the inside of the removable cover panel, looking at one half of the type basket
   (typebars at rest and as they swing to the platen), also seeing the basket movement caused
@@ -113,3 +129,6 @@ see it" objective, but is fully reversible.
   unbroken dark stretch (24-25 frames) and a 4-frame flicker read as k. Strikes are now judged by
   duration (singles 11-17 frames, doubles 20-26; 8 = one letter, 20 = two). Replay: all logs right
   but one extra k; space clips exact at step 0.14. Tuned on these logs; needs a live test.
+- End of session: after installing the duration rule, l, o and k bars were held dark 0.15-3 s in
+  six movements and printed mostly as doubles (owner was talking to others; cause not established).
+  No clean live test of this version yet. See OPEN_ITEMS.md items 1 and 2.
