@@ -26,7 +26,7 @@ ACROSS = "yhnujmikolp"  # the order of their typebars in the picture, left to ri
 CALIB = Path.home() / "calib.json"
 ON, OFF, HOLD = 0.7, 0.3, 4  # dark fraction to strike, to re-arm, frames it must last
 QUIET = 30  # calibrating: still frames that end a movement
-ENOUGH = 12.0  # calibrating: least summed darkness that counts as a key, not a flicker
+ENOUGH = 4.0  # calibrating: least summed darkness that counts as a key, not a flicker
 
 
 def limits():
