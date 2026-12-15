@@ -16,7 +16,7 @@ VIEW = ["rpicam-vid", "-n", "-t", "0", "--mode", "1536:864", "--width", "768", "
 PREVIEW = [*VIEW, "--codec", "mjpeg", "--framerate", "15", "--autofocus-mode", "continuous",
            "-o", "-"]
 RECORD = [*VIEW, "--codec", "h264", "--bitrate", "6000000", "--framerate", "120",
-          "--autofocus-mode", "auto", "--shutter", "4000"]
+          "--autofocus-mode", "auto", "--shutter", "12000", "--ev", "1.5"]
 MAX_SECONDS = 120
 CLIPS = Path.home() / "clips"
 
