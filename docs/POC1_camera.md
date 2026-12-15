@@ -109,3 +109,7 @@ see it" objective, but is fully reversible.
   with no strike within 15 frames is a space). Replay: 10 of 10 steps in the space clip; the "hi"
   clip read "hi hi hi hi h " plus one extra space for the missed i. On the Pi: 60 fps, python about
   half of one core, nothing added in 30 s idle. Not yet tested by live typing.
+- Live "jolly million pup hill" with spaces showed "jjol y miklio n pup hil": each ll was one
+  unbroken dark stretch (24-25 frames) and a 4-frame flicker read as k. Strikes are now judged by
+  duration (singles 11-17 frames, doubles 20-26; 8 = one letter, 20 = two). Replay: all logs right
+  but one extra k; space clips exact at step 0.14. Tuned on these logs; needs a live test.

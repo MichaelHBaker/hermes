@@ -25,8 +25,10 @@ LETTERS = "yuiophjklnm"
 ACROSS = "yhnujmikolp"  # the order of their typebars in the picture, left to right
 CALIB = Path.home() / "calib.json"
 ON = 0.7  # dark fraction that counts a bar as moving
-STRIKE, HOLD = 0.8, 4  # typing: darkness of a strike, frames it must last
-REARM, GAP = 0.8, 10  # must lighten below this, and wait this many frames, to strike again
+# Typing is judged by how long a bar stays dark: one strike lasts about 11-17 frames, while a
+# double letter typed fast keeps it dark for 20 or more, often with no gap at all.
+DARK, BRIDGE = 0.8, 4  # darkness of a strike; lighter frames that do not end it
+ONCE, TWICE = 8, 20  # dark frames that make one letter, and two
 OFF = 0.3  # calibrating: darkness below this is ignored
 QUIET = 30  # calibrating: still frames that end a movement
 ENOUGH = 4.0  # calibrating: least summed darkness that counts as a key, not a flicker
@@ -93,9 +95,8 @@ class Detector:
         self.stripes = stripes
         self.cache = {}
         self.offset = (0, 0)  # how far the basket has moved since the resting picture
-        self.run = [0] * len(stripes)
-        self.armed = [True] * len(stripes)
-        self.count, self.when = 0, [-GAP] * len(stripes)  # frame number of each last strike
+        self.dark_for = [0] * len(stripes)  # dark frames of the movement in progress
+        self.light_for = [0] * len(stripes)
 
     def dark(self, frame, offset):
         """Dark fraction of every stripe, looking `offset` pixels from the resting place."""
@@ -125,21 +126,23 @@ class Detector:
         if sum(d > ON for d in dark) > 6:  # a hand or the light
             return []
         struck = []
-        self.count += 1
         for i, d in enumerate(dark):
-            self.run[i] = self.run[i] + 1 if d > STRIKE else 0
-            if self.armed[i] and self.run[i] >= HOLD and self.count - self.when[i] >= GAP:
-                struck.append(i)
-                self.armed[i], self.when[i] = False, self.count
-            elif d < REARM:
-                self.armed[i] = True
+            if d > DARK:
+                self.dark_for[i] += 1
+                self.light_for[i] = 0
+                if self.dark_for[i] in (ONCE, TWICE):
+                    struck.append(i)
+            elif self.dark_for[i]:
+                self.light_for[i] += 1
+                if self.light_for[i] > BRIDGE:
+                    self.dark_for[i] = 0
         return struck
 
 
 # A strip of the room seen below the cover. Each carriage step tilts the machine a hair, so the
 # room slides sideways a fraction of a pixel; a step with no typebar strike is a space.
 STRIP_ROWS, STRIP_COLS = range(384, 432, 4), slice(260, 690)
-STEP, SPAN = 0.12, 9  # pixels that count as a step; frames averaged each side of it
+STEP, SPAN = 0.14, 9  # pixels that count as a step; frames averaged each side of it
 MATCH = 15  # frames: a strike this close to a step belongs to it
 
 
@@ -197,6 +200,7 @@ class State:
         self.count = 0  # frames processed
         self.sums, self.still = None, 0  # the movement being watched while calibrating
         self.trace = None  # file: every bar's darkness in every frame, for tuning
+        self.moves = None  # file: carriage position in every frame, for tuning
         self.forget()
 
     def forget(self):
@@ -302,6 +306,8 @@ class State:
             if self.step is None:
                 if self.trace:  # one byte per bar per frame
                     self.trace.write(bytes(int(d * 255) for d in self.detector.last))
+                if self.moves and self.carriage.recent:  # carriage position, one float a frame
+                    self.moves.write(struct.pack("<f", self.carriage.recent[-1]))
                 for stripe in struck:
                     self.struck(stripe)
                     if stripe in self.letters:
@@ -433,6 +439,9 @@ class Handler(BaseHTTPRequestHandler):
                 if state.trace:  # the log covers the same typing as the box
                     state.trace.seek(0)
                     state.trace.truncate()
+                if state.moves:
+                    state.moves.seek(0)
+                    state.moves.truncate()
         self.reply("application/json", json.dumps(state.status()).encode())
 
     def log_message(self, *args):
@@ -442,6 +451,7 @@ class Handler(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     state.load()
     state.trace = CALIB.with_name("trace.bin").open("wb")
+    state.moves = CALIB.with_name("moves.bin").open("wb")
     camera = subprocess.Popen(CAMERA, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                               bufsize=FRAME * 2)
     threading.Thread(target=watch, args=(camera,), daemon=True).start()
