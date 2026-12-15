@@ -25,6 +25,8 @@ LETTERS = "yuiophjklnm"
 ACROSS = "yhnujmikolp"  # the order of their typebars in the picture, left to right
 CALIB = Path.home() / "calib.json"
 ON, OFF, HOLD = 0.7, 0.3, 4  # dark fraction to strike, to re-arm, frames it must last
+QUIET = 30  # calibrating: still frames that end a movement
+ENOUGH = 12.0  # calibrating: least summed darkness that counts as a key, not a flicker
 
 
 def limits():
@@ -115,7 +117,7 @@ class Detector:
 
     def feed(self, frame):
         """Returns the stripe numbers struck in this frame."""
-        dark = self.follow(frame)
+        dark = self.last = self.follow(frame)
         if sum(d > ON for d in dark) > 6:  # a hand or the light
             return []
         struck = []
@@ -141,6 +143,7 @@ class State:
         self.samples = []  # resting frames being collected
         self.collect = 0
         self.count = 0  # frames processed
+        self.sums, self.still = None, 0  # the movement being watched while calibrating
 
     def load(self):
         try:
@@ -216,8 +219,28 @@ class State:
             if not self.collect:
                 self.map_stripes()
         elif self.detector:
-            for stripe in self.detector.feed(data):
-                self.struck(stripe)
+            struck = self.detector.feed(data)
+            if self.step is None:
+                for stripe in struck:
+                    self.struck(stripe)
+            else:
+                self.watch_movement(self.detector.last)
+
+    def watch_movement(self, dark):
+        """While calibrating, judge a whole movement: the bar that was dark the most."""
+        if 0 < sum(d > ON for d in dark) <= 6:
+            self.sums = self.sums or [0.0] * len(dark)
+            self.sums = [s + max(d - OFF, 0) for s, d in zip(self.sums, dark)]
+            self.still = 0
+        elif self.sums:
+            self.still += 1
+            if self.still >= QUIET:
+                order = sorted(range(len(dark)), key=self.sums.__getitem__, reverse=True)
+                print("movement:", [(i, round(self.sums[i], 1)) for i in order[:3]], flush=True)
+                if self.sums[order[0]] >= ENOUGH:
+                    self.struck(order[0])
+                    print(" ", self.message, flush=True)
+                self.sums = None
 
 
 state = State()
