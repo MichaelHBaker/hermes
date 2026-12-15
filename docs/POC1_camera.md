@@ -105,3 +105,7 @@ see it" objective, but is fully reversible.
   with no strike nearby marked all 5 spaces in the right places. Letter detector read 9 of 10
   ("hihihihih"), so the missed i would have looked like a sixth space. Analysed offline only,
   settings chosen on this clip.
+- Space detection built into `tools/live.py` (strip of background, rows 384-431; a carriage step
+  with no strike within 15 frames is a space). Replay: 10 of 10 steps in the space clip; the "hi"
+  clip read "hi hi hi hi h " plus one extra space for the missed i. On the Pi: 60 fps, python about
+  half of one core, nothing added in 30 s idle. Not yet tested by live typing.

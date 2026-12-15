@@ -136,6 +136,53 @@ class Detector:
         return struck
 
 
+# A strip of the room seen below the cover. Each carriage step tilts the machine a hair, so the
+# room slides sideways a fraction of a pixel; a step with no typebar strike is a space.
+STRIP_ROWS, STRIP_COLS = range(384, 432, 4), slice(260, 690)
+STEP, SPAN = 0.12, 9  # pixels that count as a step; frames averaged each side of it
+MATCH = 15  # frames: a strike this close to a step belongs to it
+
+
+class Carriage:
+    def __init__(self):
+        self.ref, self.base = None, 0.0
+        self.recent = []  # the last 2 * SPAN positions
+        self.peak, self.at, self.count = 0.0, 0, 0
+
+    def position(self, frame):
+        """Sideways position of the background, in pixels, to a fraction of a pixel."""
+        first, last = STRIP_COLS.start, STRIP_COLS.stop
+        line = list(map(sum, zip(*[frame[y * W + first: y * W + last] for y in STRIP_ROWS])))
+        if self.ref is None:
+            self.ref = line
+        ref = self.ref
+        slope = [(b - a) / 2 for a, b in zip(ref, ref[2:])]
+        change = [b - a for a, b in zip(ref[1:-1], line[1:-1])]
+        level = sum(change) / len(change)  # overall brightness drift is not movement
+        power = sum(g * g for g in slope) or 1
+        moved = -sum((c - level) * g for c, g in zip(change, slope)) / power
+        x = self.base + moved
+        if abs(moved) > 0.8:  # start again from here before the estimate goes wrong
+            self.ref, self.base = line, x
+        return x
+
+    def feed(self, frame):
+        """Returns the frame number of a step once it is clear there was one, else None."""
+        self.count += 1
+        self.recent = (self.recent + [self.position(frame)])[-2 * SPAN:]
+        if len(self.recent) < 2 * SPAN:
+            return None
+        # positive when the carriage advances; a return or a bumped table goes elsewhere
+        jump = sorted(self.recent[:SPAN])[SPAN // 2] - sorted(self.recent[SPAN:])[SPAN // 2]
+        if STEP < jump < 1.5:
+            if jump > self.peak:
+                self.peak, self.at = jump, self.count - SPAN
+        elif self.peak:
+            self.peak = 0.0
+            return self.at
+        return None
+
+
 class State:
     def __init__(self):
         self.detector = None
@@ -150,6 +197,31 @@ class State:
         self.count = 0  # frames processed
         self.sums, self.still = None, 0  # the movement being watched while calibrating
         self.trace = None  # file: every bar's darkness in every frame, for tuning
+        self.forget()
+
+    def forget(self):
+        """Start the carriage watch afresh, with nothing waiting to be matched."""
+        self.carriage = Carriage()
+        self.strikes = []  # [frame number, place in the text, matched to a step]
+        self.steps = []  # frame numbers of steps not yet judged
+
+    def spaces(self, data):
+        step = self.carriage.feed(data)
+        now = self.carriage.count
+        if step is not None:
+            self.steps.append(step)
+        while self.steps and now - self.steps[0] > MATCH:  # any strike for it has arrived
+            step = self.steps.pop(0)
+            near = [k for k in self.strikes if not k[2] and abs(k[0] - step) <= MATCH]
+            if near:
+                min(near, key=lambda k: abs(k[0] - step))[2] = True
+                continue
+            later = [k for k in self.strikes if k[0] > step]
+            place = later[0][1] if later else len(self.text)
+            self.text = self.text[:place] + " " + self.text[place:]
+            for k in later:
+                k[1] += 1
+        self.strikes = [k for k in self.strikes if now - k[0] <= 4 * MATCH]
 
     def load(self):
         try:
@@ -232,6 +304,9 @@ class State:
                     self.trace.write(bytes(int(d * 255) for d in self.detector.last))
                 for stripe in struck:
                     self.struck(stripe)
+                    if stripe in self.letters:
+                        self.strikes.append([self.carriage.count + 1, len(self.text) - 1, False])
+                self.spaces(data)
             else:
                 self.watch_movement(self.detector.last)
 
@@ -349,10 +424,12 @@ class Handler(BaseHTTPRequestHandler):
                 state.calibrate()
             elif self.path == "/undo":
                 state.undo()
+                state.forget()
             elif self.path == "/space":
                 state.text += " "
             elif self.path == "/clear":
                 state.text = ""
+                state.forget()
                 if state.trace:  # the log covers the same typing as the box
                     state.trace.seek(0)
                     state.trace.truncate()
