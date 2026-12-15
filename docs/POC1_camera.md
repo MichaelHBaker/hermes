@@ -83,3 +83,6 @@ see it" objective, but is fully reversible.
 - Double letters: strike rule changed (dark 3 frames, re-arm below 0.5, 10-frame gap). On the
   confirmed two-round clip at 60 fps: 14 of 18 repeats (was 10), 2 stray. On the other clip the
   counts are 4 and 5 where probably 3 were typed, so extra letters are possible. Not yet live tested.
+- Live test of the looser rule: "jjolyymillliionpuuphill", 5 extra and 1 lost: worse.
+  Reverted to 4 frames / re-arm below 0.3. The page now logs per-bar darkness (~/trace.bin on
+  the Pi) so the rule can be tuned on real typing.

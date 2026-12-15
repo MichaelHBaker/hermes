@@ -24,8 +24,8 @@ AREA = [(0, 0), (767, 0), (767, 240), (690, 285), (640, 285), (560, 240), (470, 
 LETTERS = "yuiophjklnm"
 ACROSS = "yhnujmikolp"  # the order of their typebars in the picture, left to right
 CALIB = Path.home() / "calib.json"
-ON, HOLD = 0.7, 3  # dark fraction that is a strike, frames it must last
-REARM, GAP = 0.5, 10  # must lighten to this, and wait this many frames, to strike again
+ON, HOLD = 0.7, 4  # dark fraction that is a strike, frames it must last
+REARM, GAP = 0.3, 10  # must lighten to this, and wait this many frames, to strike again
 OFF = 0.3  # calibrating: darkness below this is ignored
 QUIET = 30  # calibrating: still frames that end a movement
 ENOUGH = 4.0  # calibrating: least summed darkness that counts as a key, not a flicker
@@ -148,6 +148,7 @@ class State:
         self.collect = 0
         self.count = 0  # frames processed
         self.sums, self.still = None, 0  # the movement being watched while calibrating
+        self.trace = None  # file: every bar's darkness in every frame, for tuning
 
     def load(self):
         try:
@@ -225,6 +226,8 @@ class State:
         elif self.detector:
             struck = self.detector.feed(data)
             if self.step is None:
+                if self.trace:  # one byte per bar per frame
+                    self.trace.write(bytes(int(d * 255) for d in self.detector.last))
                 for stripe in struck:
                     self.struck(stripe)
             else:
@@ -348,6 +351,9 @@ class Handler(BaseHTTPRequestHandler):
                 state.text += " "
             elif self.path == "/clear":
                 state.text = ""
+                if state.trace:  # the log covers the same typing as the box
+                    state.trace.seek(0)
+                    state.trace.truncate()
         self.reply("application/json", json.dumps(state.status()).encode())
 
     def log_message(self, *args):
@@ -356,6 +362,7 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     state.load()
+    state.trace = CALIB.with_name("trace.bin").open("wb")
     camera = subprocess.Popen(CAMERA, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                               bufsize=FRAME * 2)
     threading.Thread(target=watch, args=(camera,), daemon=True).start()
