@@ -100,3 +100,8 @@ see it" objective, but is fully reversible.
   holds (still-level noise 0.018 px); 7 of 10 steps clear in the automatic count. Likely cause:
   the carriage's weight moving tilts the machine slightly. Possible carriage-position signal;
   depends on a still background and the surface. Not yet tested with letters mixed in.
+- "hi " x5 while recording (15 carriage steps; clip 20261214-163802): background sideways shift is
+  a clear staircase, total 3.6 px, about 0.25 px a step; automatic count 14-16 by setting. A step
+  with no strike nearby marked all 5 spaces in the right places. Letter detector read 9 of 10
+  ("hihihihih"), so the missed i would have looked like a sixth space. Analysed offline only,
+  settings chosen on this clip.
