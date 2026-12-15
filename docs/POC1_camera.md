@@ -90,3 +90,8 @@ see it" objective, but is fully reversible.
   "jolymilionpuphil" (every ll lost, all else right). Strike = over 0.8 for 4 frames, re-arm below
   0.8, gap 10: both runs exact on replay (24 nearby settings also exact). Tuned on one phrase;
   needs a live test on different words.
+- Live test on new words (2026-12-14, after recalibrating): "nippy hippo milk jolly / kill him
+  upon hill" shown as "nippyhippomilkjollykkillhimuponhill" (spaces not detected). All 34 letters
+  and all five double letters right, one extra k. Right-hand letters only, one typist, one session.
+- Known limit: a 19 px shift of the camera after calibrating (not visible by eye) stopped all
+  detection; recalibrating fixed it. Automatic realignment not built (owner: not now).
