@@ -95,3 +95,8 @@ see it" objective, but is fully reversible.
   and all five double letters right, one extra k. Right-hand letters only, one typist, one session.
 - Known limit: a 19 px shift of the camera after calibrating (not visible by eye) stopped all
   detection; recalibrating fixed it. Automatic realignment not built (owner: not now).
+- Space bar test (clip 20261214-163007, 80 fps): 10 key events (two groups of five). Typebars do
+  not move. The room seen through the gap below the cover shifts about 0.3-0.4 px per step and
+  holds (still-level noise 0.018 px); 7 of 10 steps clear in the automatic count. Likely cause:
+  the carriage's weight moving tilts the machine slightly. Possible carriage-position signal;
+  depends on a still background and the surface. Not yet tested with letters mixed in.
